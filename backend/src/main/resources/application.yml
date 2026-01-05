@@ -1,0 +1,102 @@
+spring:
+  application:
+    name: agriledger-backend
+
+# Default configuration (PostgreSQL)
+---
+spring:
+  config:
+    activate:
+      on-profile: default
+  datasource:
+    url: ${db.url:jdbc:postgresql://localhost:5432/agriledger}
+    username: ${db.username:postgres}
+    password: ${db.password:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  h2:
+    console:
+      enabled: false
+
+# Test profile configuration (H2)
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: jdbc:h2:mem:agriledger;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: true
+        trace: false
+        web-admin-password: admin
+
+# Common configuration for all profiles
+---
+spring:
+  jdbc:
+    template:
+      max-rows: 1000
+
+# Server Configuration
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    com.agriledger: DEBUG
+
+# Starknet Configuration
+starknet:
+  node-url: https://alpha4.starknet.io
+  contract-address: "" # Will be set after deployment
+  admin-address: "" # Admin wallet address
+  admin-private-key: "" # Keep this secure, use environment variables in production
+  chain-id: "SN_GOERLI" # Testnet chain ID
+
+# API Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    doc-expansion: none
+
+# CORS Configuration
+cors:
+  allowed-origins: "http://localhost:3000"
+  allowed-methods: "GET, POST, PUT, DELETE, OPTIONS"
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
